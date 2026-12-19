@@ -1,0 +1,42 @@
+name: Container Infrastructure CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Kubeconform
+        uses: bmuschko/setup-kubeconform@v1
+
+      - name: Validate Kubernetes Manifests
+        run: kubeconform -strict -summary kubernetes/
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v5
+        with:
+          version: v4.3.1
+
+      - name: Lint Helm Chart
+        run: helm lint helm/nginx-chart
+
+      - name: Render Helm Templates
+        run: helm template nginx-release helm/nginx-chart
+
+      - name: Validate ECS JSON Files
+        run: |
+          python -m json.tool ecs/task-definition.json > /dev/null
+          python -m json.tool ecs/service-config.json > /dev/null
