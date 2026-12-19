@@ -1,0 +1,26 @@
+{
+  "serviceName": "nginx-ecs-service",
+  "cluster": "nginx-ecs-cluster",
+  "taskDefinition": "nginx-ecs-task",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": [
+        "subnet-REPLACE_WITH_REAL_SUBNET_ID_1",
+        "subnet-REPLACE_WITH_REAL_SUBNET_ID_2"
+      ],
+      "securityGroups": [
+        "sg-REPLACE_WITH_REAL_SECURITY_GROUP_ID"
+      ],
+      "assignPublicIp": "DISABLED"
+    }
+  },
+  "loadBalancers": [
+    {
+      "targetGroupArn": "arn:aws:elasticloadbalancing:ap-south-1:123456789012:targetgroup/REPLACE_WITH_REAL_TARGET_GROUP/REPLACE_WITH_REAL_ID",
+      "containerName": "nginx",
+      "containerPort": 80
+    }
+  ]
+}
